@@ -1,24 +1,25 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { sql } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth/session";
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    dbOrderId: string;
-    razorpay_order_id: string;
-    razorpay_payment_id: string;
-    razorpay_signature: string;
-  };
+  const body = await request.json().catch(() => null);
+  const {
+    dbOrderId,
+    razorpay_order_id: orderId,
+    razorpay_payment_id: paymentId,
+    razorpay_signature: signature,
+  } = body ?? {};
+
+  if (!dbOrderId || !orderId || !paymentId || typeof signature !== "string") {
+    return NextResponse.json({ error: "Missing payment details" }, { status: 400 });
+  }
 
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keySecret) {
@@ -28,47 +29,46 @@ export async function POST(request: Request) {
     );
   }
 
-  const expectedSignature = createHmac("sha256", keySecret)
-    .update(`${body.razorpay_order_id}|${body.razorpay_payment_id}`)
-    .digest("hex");
+  // The signature proves Razorpay authorised this payment; without checking it
+  // a client could mark any order paid.
+  const expected = Buffer.from(
+    createHmac("sha256", keySecret)
+      .update(`${orderId}|${paymentId}`)
+      .digest("hex")
+  );
+  const actual = Buffer.from(signature);
 
-  const expected = Buffer.from(expectedSignature);
-  const actual = Buffer.from(body.razorpay_signature);
-  const valid =
-    expected.length === actual.length &&
-    timingSafeEqual(expected, actual);
-
-  if (!valid) {
+  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  // Confirm this order belongs to the caller before elevating to admin.
-  const { data: order } = await supabase
-    .from("orders")
-    .select("id, user_id, razorpay_order_id")
-    .eq("id", body.dbOrderId)
-    .single();
+  // Only mark paid if this order really belongs to the caller and is still
+  // pending — the where clause makes the update idempotent.
+  const rows = (await sql`
+    update orders
+    set status = 'paid',
+        razorpay_payment_id = ${paymentId},
+        razorpay_signature = ${signature},
+        paid_at = now()
+    where id = ${dbOrderId}
+      and user_id = ${user.id}
+      and razorpay_order_id = ${orderId}
+      and status <> 'paid'
+    returning id
+  `) as { id: string }[];
 
-  if (!order || order.user_id !== user.id) {
+  if (rows.length === 0) {
+    // Either not their order, or already marked paid. Distinguish the two so a
+    // duplicate callback doesn't surface as an error to the customer.
+    const [existing] = (await sql`
+      select status from orders
+      where id = ${dbOrderId} and user_id = ${user.id}
+    `) as { status: string }[];
+
+    if (existing?.status === "paid") {
+      return NextResponse.json({ success: true });
+    }
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  }
-  if (order.razorpay_order_id !== body.razorpay_order_id) {
-    return NextResponse.json({ error: "Order mismatch" }, { status: 400 });
-  }
-
-  const admin = createAdminClient();
-  const { error } = await admin
-    .from("orders")
-    .update({
-      status: "paid",
-      razorpay_payment_id: body.razorpay_payment_id,
-      razorpay_signature: body.razorpay_signature,
-      paid_at: new Date().toISOString(),
-    })
-    .eq("id", body.dbOrderId);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   return NextResponse.json({ success: true });

@@ -1,50 +1,42 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { sql } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth/session";
 import { getProductBySlug } from "@/lib/products";
 
 type CartLine = { slug: string; qty: number };
 
-type ShippingDetails = {
-  name: string;
-  address: string;
-  city: string;
-  state: string;
-  pincode: string;
-};
-
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    items: CartLine[];
-    shipping: ShippingDetails;
-  };
+  const body = await request.json().catch(() => null);
+  const items: CartLine[] = Array.isArray(body?.items) ? body.items : [];
+  const shipping = body?.shipping ?? {};
 
-  if (!body.items?.length) {
+  if (items.length === 0) {
     return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
   }
 
   // Re-price every line server-side — never trust amounts from the client.
-  const lines = body.items.map((line) => {
+  const lines = [];
+  for (const line of items) {
     const product = getProductBySlug(line.slug);
-    if (!product || line.qty < 1) {
-      throw new Error(`Invalid cart line: ${line.slug}`);
+    const qty = Number(line.qty);
+    if (!product || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+      return NextResponse.json(
+        { error: `Invalid cart line: ${line.slug}` },
+        { status: 400 }
+      );
     }
-    return { product, qty: line.qty };
-  });
+    lines.push({ product, qty });
+  }
 
-  const amountInRupees = lines.reduce(
-    (sum, { product, qty }) => sum + product.price * qty,
+  const amountInPaise = lines.reduce(
+    (sum, { product, qty }) => sum + product.price * 100 * qty,
     0
   );
-  const amountInPaise = amountInRupees * 100;
 
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
@@ -71,51 +63,38 @@ export async function POST(request: Request) {
   });
 
   if (!razorpayRes.ok) {
-    const detail = await razorpayRes.text();
+    console.error("Razorpay order failed:", await razorpayRes.text());
     return NextResponse.json(
-      { error: "Could not create Razorpay order", detail },
+      { error: "Could not start checkout" },
       { status: 502 }
     );
   }
 
   const razorpayOrder = (await razorpayRes.json()) as { id: string };
 
-  const { data: dbOrder, error: orderError } = await supabase
-    .from("orders")
-    .insert({
-      user_id: user.id,
-      razorpay_order_id: razorpayOrder.id,
-      amount: amountInPaise,
-      currency: "INR",
-      shipping_name: body.shipping.name,
-      shipping_address: body.shipping.address,
-      shipping_city: body.shipping.city,
-      shipping_state: body.shipping.state,
-      shipping_pincode: body.shipping.pincode,
-    })
-    .select("id")
-    .single();
+  const [dbOrder] = (await sql`
+    insert into orders (
+      user_id, razorpay_order_id, amount, currency,
+      shipping_name, shipping_address, shipping_city,
+      shipping_state, shipping_pincode
+    ) values (
+      ${user.id}, ${razorpayOrder.id}, ${amountInPaise}, 'INR',
+      ${shipping.name ?? null}, ${shipping.address ?? null},
+      ${shipping.city ?? null}, ${shipping.state ?? null},
+      ${shipping.pincode ?? null}
+    )
+    returning id
+  `) as { id: string }[];
 
-  if (orderError || !dbOrder) {
-    return NextResponse.json(
-      { error: orderError?.message ?? "Could not save order" },
-      { status: 500 }
-    );
-  }
-
-  const { error: itemsError } = await supabase.from("order_items").insert(
-    lines.map(({ product, qty }) => ({
-      order_id: dbOrder.id,
-      product_slug: product.slug,
-      product_name: product.name,
-      weight: product.weight,
-      unit_price: product.price * 100,
-      qty,
-    }))
-  );
-
-  if (itemsError) {
-    return NextResponse.json({ error: itemsError.message }, { status: 500 });
+  for (const { product, qty } of lines) {
+    await sql`
+      insert into order_items (
+        order_id, product_slug, product_name, weight, unit_price, qty
+      ) values (
+        ${dbOrder.id}, ${product.slug}, ${product.name},
+        ${product.weight}, ${product.price * 100}, ${qty}
+      )
+    `;
   }
 
   return NextResponse.json({

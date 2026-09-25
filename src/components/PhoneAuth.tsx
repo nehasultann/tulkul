@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 export default function PhoneAuth({
   onAuthenticated,
@@ -14,25 +13,31 @@ export default function PhoneAuth({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fullPhone = `+91${phone.replace(/\D/g, "")}`;
-
   async function sendOtp() {
-    if (phone.replace(/\D/g, "").length !== 10) {
+    if (phone.length !== 10) {
       setError("Enter a valid 10-digit phone number");
       return;
     }
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      phone: fullPhone,
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not send the code");
+        return;
+      }
+      setStep("otp");
+    } catch {
+      setError("Network error — please try again");
+    } finally {
+      setLoading(false);
     }
-    setStep("otp");
   }
 
   async function verifyOtp() {
@@ -42,18 +47,24 @@ export default function PhoneAuth({
     }
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.verifyOtp({
-      phone: fullPhone,
-      token: otp,
-      type: "sms",
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not verify the code");
+        return;
+      }
+      onAuthenticated();
+    } catch {
+      setError("Network error — please try again");
+    } finally {
+      setLoading(false);
     }
-    onAuthenticated();
   }
 
   return (
@@ -76,10 +87,12 @@ export default function PhoneAuth({
             <input
               type="tel"
               inputMode="numeric"
+              autoComplete="tel-national"
               maxLength={10}
               placeholder="98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              onKeyDown={(e) => e.key === "Enter" && sendOtp()}
               className="w-full bg-transparent px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-walnut-light"
             />
           </div>
@@ -98,10 +111,12 @@ export default function PhoneAuth({
           <input
             type="text"
             inputMode="numeric"
+            autoComplete="one-time-code"
             maxLength={6}
             placeholder="6-digit code"
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+            onKeyDown={(e) => e.key === "Enter" && verifyOtp()}
             className="rounded-xl border border-tan-dark bg-cream/50 px-3.5 py-2.5 text-center text-sm tracking-[0.3em] text-ink outline-none transition-colors placeholder:tracking-normal placeholder:text-walnut-light focus:border-rust"
           />
           {error && <p className="text-xs text-rust">{error}</p>}

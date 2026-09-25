@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
-import type { User } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
 import PhoneAuth from "@/components/PhoneAuth";
 
 type Status = "idle" | "loading" | "success" | "error";
 
+type SessionUser = { id: string; phone: string; name: string | null };
+
 export default function CheckoutPanel() {
   const { items, subtotal, clear } = useCart();
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [shipping, setShipping] = useState({
     name: "",
     address: "",
@@ -23,16 +23,26 @@ export default function CheckoutPanel() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
+  // Bumped after a successful login to re-read the session.
+  const [authTick, setAuthTick] = useState(0);
+
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        const data = await res.json();
+        if (!cancelled) setUser(data.user ?? null);
+      } catch {
+        if (!cancelled) setUser(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authTick]);
 
   const shippingComplete =
     shipping.name && shipping.address && shipping.city && shipping.state && shipping.pincode;
@@ -113,13 +123,13 @@ export default function CheckoutPanel() {
       {user === undefined ? (
         <div className="h-9 animate-pulse rounded-xl bg-tan/50" />
       ) : !user ? (
-        <PhoneAuth onAuthenticated={() => {}} />
+        <PhoneAuth onAuthenticated={() => setAuthTick((n) => n + 1)} />
       ) : (
         <div>
           <div className="flex items-baseline justify-between">
             <h2 className="font-serif text-xl text-ink">Shipping details</h2>
             {user.phone && (
-              <span className="text-xs text-walnut-light">+{user.phone}</span>
+              <span className="text-xs text-walnut-light">{user.phone}</span>
             )}
           </div>
 
