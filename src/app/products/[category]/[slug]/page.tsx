@@ -6,7 +6,10 @@ import { getProduct, getProductsByCategory, products } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import ProductCard from "@/components/ProductCard";
-import Icon from "@/components/icons/Icon";
+import { averageRating, getReviewsForProduct } from "@/lib/reviews";
+import { ReviewCard, Stars } from "@/components/Reviews";
+import { whatsappUrl } from "@/lib/contact";
+import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import Reveal from "@/components/Reveal";
 
 export function generateStaticParams() {
@@ -36,6 +39,8 @@ export default async function ProductPage({
   const product = getProduct(category, slug);
   if (!product) notFound();
 
+  const productReviews = getReviewsForProduct(product.slug);
+
   const related = getProductsByCategory(category).filter(
     (p) => p.slug !== product.slug
   );
@@ -55,7 +60,7 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid grid-cols-1 items-center gap-12 rounded-lg bg-paper p-8 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-16">
-        <Reveal direction="left" className="relative aspect-square w-full overflow-hidden rounded-md bg-tan">
+        <Reveal direction="left" className="photo-sheen relative aspect-square w-full overflow-hidden rounded-2xl bg-tan shadow-[0_30px_60px_rgba(47,32,19,0.22)]">
           <Image
             src={product.photo}
             alt={product.name}
@@ -64,10 +69,8 @@ export default async function ProductPage({
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
             priority
           />
-          <div
-            className="absolute bottom-4 right-4 flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-rust bg-cream/95 shadow-md"
-          >
-            <Icon name={product.icon} className="h-8 w-auto text-rust" />
+          <div className="absolute bottom-4 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-cream/95 p-1.5 shadow-md">
+            <Image src="/images/logo-badge-transparent.png" alt="100% Pure Kashmiri" width={56} height={56} className="h-full w-full object-contain" />
           </div>
         </Reveal>
 
@@ -79,6 +82,12 @@ export default async function ProductPage({
           <div className="mt-3 font-serif text-xl italic text-walnut-light">
             {product.tagline}
           </div>
+          {productReviews.length > 0 && (
+            <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-walnut transition-colors hover:text-rust">
+              <Stars rating={averageRating(productReviews)} />
+              {productReviews.length} {productReviews.length === 1 ? "review" : "reviews"}
+            </a>
+          )}
 
           <p className="mt-6 max-w-md leading-[1.85] text-walnut">
             {product.description}
@@ -99,8 +108,33 @@ export default async function ProductPage({
             </div>
             <AddToCartButton product={product} />
           </div>
+          <a
+            href={whatsappUrl(`Hello Tul Kul! I'd like to order ${product.name} (${product.weight}).`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 text-sm text-walnut transition-colors hover:text-[#1da851]"
+          >
+            <WhatsAppIcon size={16} className="text-[#25D366]" />
+            Questions? Order on WhatsApp
+          </a>
         </Reveal>
       </div>
+
+      {productReviews.length > 0 && (
+        <section id="reviews" className="mt-24 scroll-mt-28">
+          <Reveal className="text-center">
+            <span className="eyebrow text-rust">Kind words</span>
+            <h2 className="mt-3 font-serif text-4xl text-ink">What customers say</h2>
+          </Reveal>
+          <div className="mt-10 flex flex-wrap justify-center gap-6">
+            {productReviews.map((r, i) => (
+              <Reveal key={r.name} delay={i * 100} className="w-full max-w-[360px]">
+                <ReviewCard review={r} showProduct={false} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-24">

@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/components/CartProvider";
 import CartToast from "@/components/CartToast";
+import WhatsAppFloat from "@/components/WhatsAppFloat";
 import IconDefs from "@/components/icons/IconDefs";
 
 const cormorant = Cormorant_Garamond({
@@ -46,6 +47,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
           <CartToast />
+          <WhatsAppFloat />
         </CartProvider>
       </body>
     </html>

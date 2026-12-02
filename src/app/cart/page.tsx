@@ -5,11 +5,46 @@ import Image from "next/image";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/format";
 import { getProductBySlug } from "@/lib/products";
-import CheckoutPanel from "@/components/CheckoutPanel";
+import { useState } from "react";
+import CheckoutPanel, { OrderPlaced, type PlacedOrder } from "@/components/CheckoutPanel";
 import DirectOrder from "@/components/DirectOrder";
 
 export default function CartPage() {
   const { items, setQty, removeItem, subtotal, count } = useCart();
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+
+  if (placed) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 sm:px-6">
+        <div className="rounded-3xl border border-tan bg-paper p-8 shadow-[0_30px_60px_rgba(47,32,19,0.15)] sm:p-10">
+          <OrderPlaced placed={placed} />
+          <ul className="mt-8 divide-y divide-tan border-t border-tan text-sm">
+            {placed.items.map((i) => (
+              <li key={i.slug} className="flex items-center gap-3 py-3">
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                  <Image src={i.photo} alt={i.name} fill sizes="44px" className="object-cover" />
+                </span>
+                <span className="flex-1 text-ink">
+                  {i.name} <span className="text-walnut-light">× {i.qty}</span>
+                </span>
+                <span className="text-walnut">{formatPrice(i.price * i.qty)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-between border-t border-tan pt-3 font-medium text-ink">
+            <span>Total</span>
+            <span className="font-serif text-xl text-rust">{formatPrice(placed.total)}</span>
+          </div>
+          <Link
+            href="/products"
+            className="mt-6 block text-center text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
+          >
+            Continue shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -151,7 +186,7 @@ export default function CartPage() {
             </div>
 
             <div className="mt-5 border-t border-tan px-6 py-5">
-              <CheckoutPanel />
+              <CheckoutPanel onPlaced={setPlaced} />
             </div>
 
             <div className="border-t border-tan bg-cream/40 px-6 py-5">

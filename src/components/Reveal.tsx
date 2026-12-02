@@ -7,7 +7,7 @@ type RevealProps = {
   className?: string;
   style?: React.CSSProperties;
   delay?: number;
-  direction?: "up" | "left" | "right" | "none";
+  direction?: "up" | "left" | "right" | "none" | "zoom";
   as?: "div" | "span";
 };
 
@@ -49,18 +49,20 @@ export default function Reveal({
   const Tag = as;
   const offset =
     direction === "up"
-      ? "translate-y-6"
+      ? "translate-y-10"
       : direction === "left"
-        ? "-translate-x-6"
+        ? "-translate-x-10"
         : direction === "right"
-          ? "translate-x-6"
-          : "";
+          ? "translate-x-10"
+          : direction === "zoom"
+            ? "scale-[0.94]"
+            : "";
 
   return (
     <Tag
       ref={ref as never}
-      className={`transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        visible ? "opacity-100 translate-x-0 translate-y-0" : `opacity-0 ${offset}`
+      className={`transition-[opacity,transform,translate,scale] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        visible ? "is-visible opacity-100 translate-x-0 translate-y-0 scale-100" : `opacity-0 ${offset}`
       } ${className}`}
       style={{ ...style, transitionDelay: `${delay}ms` }}
     >
