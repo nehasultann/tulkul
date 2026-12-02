@@ -61,6 +61,7 @@ export default function Reveal({
   return (
     <Tag
       ref={ref as never}
+      data-reveal=""
       className={`transition-[opacity,transform,translate,scale] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
         visible ? "is-visible opacity-100 translate-x-0 translate-y-0 scale-100" : `opacity-0 ${offset}`
       } ${className}`}

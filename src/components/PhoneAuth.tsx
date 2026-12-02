@@ -80,7 +80,7 @@ export default function PhoneAuth({
               placeholder="98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-              className="w-full bg-transparent px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-walnut-light"
+              className="w-full bg-transparent px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none placeholder:text-walnut-light"
             />
           </div>
           {error && <p className="text-xs text-rust">{error}</p>}
@@ -102,7 +102,7 @@ export default function PhoneAuth({
             placeholder="6-digit code"
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-            className="rounded-xl border border-tan-dark bg-cream/50 px-3.5 py-2.5 text-center text-sm tracking-[0.3em] text-ink outline-none transition-colors placeholder:tracking-normal placeholder:text-walnut-light focus:border-rust"
+            className="rounded-xl border border-tan-dark bg-cream/50 px-3.5 py-2.5 text-center text-base tracking-[0.3em] sm:text-sm text-ink outline-none transition-colors placeholder:tracking-normal placeholder:text-walnut-light focus:border-rust"
           />
           {error && <p className="text-xs text-rust">{error}</p>}
           <button

@@ -41,6 +41,10 @@ export default function RootLayout({
       className={`${cormorant.variable} ${jost.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-outer text-[#3b2a1a]">
+        {/* If scripts can't run, show content that would otherwise wait to fade in. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;translate:none!important;scale:none!important}.img-curtain{clip-path:none!important}`}</style>
+        </noscript>
         <IconDefs />
         <CartProvider>
           <Navbar />

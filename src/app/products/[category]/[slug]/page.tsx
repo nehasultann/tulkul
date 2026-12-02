@@ -83,7 +83,7 @@ export default async function ProductPage({
             {product.tagline}
           </div>
           {productReviews.length > 0 && (
-            <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-walnut transition-colors hover:text-rust">
+            <a href="#reviews" className="mt-1 inline-flex items-center gap-2 py-2 text-sm text-walnut transition-colors hover:text-rust">
               <Stars rating={averageRating(productReviews)} />
               {productReviews.length} {productReviews.length === 1 ? "review" : "reviews"}
             </a>
@@ -112,7 +112,7 @@ export default async function ProductPage({
             href={whatsappUrl(`Hello Tul Kul! I'd like to order ${product.name} (${product.weight}).`)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 text-sm text-walnut transition-colors hover:text-[#1da851]"
+            className="mt-2 inline-flex items-center gap-2 py-2.5 text-sm text-walnut transition-colors hover:text-[#1da851]"
           >
             <WhatsAppIcon size={16} className="text-[#25D366]" />
             Questions? Order on WhatsApp

@@ -65,9 +65,6 @@ export default function Home() {
           <Parallax speed={0.08} className="absolute animate-float-slow" style={{ top: "22%", right: "8%" }}>
             <Image src="/images/marks/mark-ochre.png" alt="" width={70} height={70} className="opacity-[0.18]" />
           </Parallax>
-          <Parallax speed={-0.06} className="absolute animate-float-slow" style={{ bottom: "18%", left: "9%", animationDelay: "1.5s" }}>
-            <Image src="/images/marks/mark-rust.png" alt="" width={56} height={56} className="opacity-[0.15]" />
-          </Parallax>
         </div>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-[26vw] max-w-[360px] items-center xl:flex">
@@ -192,7 +189,7 @@ export default function Home() {
                 The whole harvest
               </h2>
             </div>
-            <Link href="/products" className="signature text-[11px] uppercase tracking-[0.28em] text-walnut hover:text-rust">
+            <Link href="/products" className="signature py-3 text-[11px] uppercase tracking-[0.28em] text-walnut hover:text-rust">
               View all products
             </Link>
           </Reveal>
@@ -236,7 +233,7 @@ export default function Home() {
                 Most loved from the valley
               </h2>
             </div>
-            <Link href="/products" className="signature text-[11px] uppercase tracking-[0.28em] text-ink hover:text-rust">
+            <Link href="/products" className="signature py-3 text-[11px] uppercase tracking-[0.28em] text-ink hover:text-rust">
               Shop all
             </Link>
           </Reveal>
@@ -287,7 +284,7 @@ export default function Home() {
                 <WhatsAppIcon size={16} />
                 Plan a hamper
               </a>
-              <Link href="/about#gifting" className="signature text-[11px] uppercase tracking-[0.28em] text-dark-muted hover:text-ochre">
+              <Link href="/about#gifting" className="signature py-3 text-[11px] uppercase tracking-[0.28em] text-dark-muted hover:text-ochre">
                 Learn more
               </Link>
             </div>

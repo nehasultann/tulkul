@@ -17,7 +17,7 @@ function photoOf(slug: string) {
 
 export default function AboutPage() {
   return (
-    <div>
+    <div className="overflow-x-clip">
       {/* Story */}
       <section className="relative px-6 py-24 sm:px-[8vw] sm:py-28" style={{ background: "#2f2013", color: "#efe2c8" }}>
         <div className="mx-auto grid max-w-[1100px] items-center gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-[72px]">
@@ -190,7 +190,7 @@ export default function AboutPage() {
             </p>
             <Link
               href="/products"
-              className="group mt-6 inline-flex w-fit items-center gap-2 text-sm font-medium uppercase tracking-wider text-rust transition-colors hover:text-ochre"
+              className="group mt-4 inline-flex w-fit items-center gap-2 py-2.5 text-sm font-medium uppercase tracking-wider text-rust transition-colors hover:text-ochre"
             >
               Shop the harvest
               <span className="transition-transform duration-300 group-hover:translate-x-1.5">

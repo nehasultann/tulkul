@@ -70,7 +70,7 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               data-active={pathname.startsWith(link.href)}
-              className={`nav-link text-sm uppercase tracking-wider transition-colors hover:text-rust ${
+              className={`nav-link py-3 text-sm uppercase tracking-wider transition-colors hover:text-rust ${
                 pathname.startsWith(link.href) ? "text-rust" : "text-walnut"
               }`}
             >

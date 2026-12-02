@@ -186,7 +186,7 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: (order: PlacedOr
 
 
   const field =
-    "w-full rounded-xl border border-tan-dark bg-cream/50 px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-walnut-light focus:border-rust";
+    "w-full rounded-xl border border-tan-dark bg-cream/50 px-3.5 py-2.5 text-base text-ink sm:text-sm outline-none transition-colors placeholder:text-walnut-light focus:border-rust";
 
   return (
     <>
@@ -205,7 +205,7 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: (order: PlacedOr
               onChange={(e) => setShipping({ ...shipping, name: e.target.value })}
               className={`col-span-2 ${field}`}
             />
-            <div className={`col-span-2 flex items-center gap-2 ${field}`}>
+            <label className={`col-span-2 flex cursor-text items-center gap-2 ${field}`}>
               <span className="text-walnut-light">+91</span>
               <input
                 placeholder="Mobile number"
@@ -217,9 +217,9 @@ export default function CheckoutPanel({ onPlaced }: { onPlaced: (order: PlacedOr
                 onChange={(e) =>
                   setShipping({ ...shipping, phone: e.target.value.replace(/\D/g, "") })
                 }
-                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-walnut-light"
+                className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-walnut-light"
               />
-            </div>
+            </label>
             <input
               placeholder="Address"
               autoComplete="street-address"

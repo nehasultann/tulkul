@@ -37,7 +37,7 @@ export default function CartPage() {
           </div>
           <Link
             href="/products"
-            className="mt-6 block text-center text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
+            className="mt-3 block py-3 text-center text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
           >
             Continue shopping
           </Link>
@@ -69,7 +69,7 @@ export default function CartPage() {
         <h1 className="font-serif text-4xl text-ink">Your Cart</h1>
         <Link
           href="/products"
-          className="text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
+          className="-my-3 py-3 text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
         >
           Continue shopping
         </Link>
@@ -130,18 +130,18 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => setQty(item.slug, item.qty - 1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-walnut transition-colors hover:text-rust"
+                          className="flex h-10 w-10 items-center justify-center rounded-full text-lg text-walnut transition-colors hover:text-rust"
                           aria-label={`Decrease quantity of ${item.name}`}
                         >
                           −
                         </button>
-                        <span className="w-6 text-center text-sm text-ink">
+                        <span className="w-7 text-center text-sm text-ink">
                           {item.qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => setQty(item.slug, item.qty + 1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-walnut transition-colors hover:text-rust"
+                          className="flex h-10 w-10 items-center justify-center rounded-full text-lg text-walnut transition-colors hover:text-rust"
                           aria-label={`Increase quantity of ${item.name}`}
                         >
                           +
@@ -150,7 +150,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => removeItem(item.slug)}
-                        className="text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
+                        className="-mr-2 px-2 py-3 text-xs uppercase tracking-wider text-walnut-light transition-colors hover:text-rust"
                       >
                         Remove
                       </button>

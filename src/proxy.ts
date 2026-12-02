@@ -1,8 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  // Without Supabase keys (login switched off) there is no session to refresh.
+  if (!isSupabaseConfigured()) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,8 +29,13 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  // Refreshes the auth session cookie on every request so it doesn't expire
-  await supabase.auth.getUser();
+  // Refreshes the auth session cookie on every request so it doesn't expire.
+  // A Supabase outage must never take the whole site down, so ignore failures.
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // fall through and serve the page
+  }
 
   return response;
 }
