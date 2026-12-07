@@ -2,6 +2,7 @@
   "name": "tulkul-web",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://tulkul.in",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +12,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.3",
-    "next": "16.2.10",
+    "next": "^16.5.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -21,7 +22,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

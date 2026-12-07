@@ -21,12 +21,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
+  let body: {
     dbOrderId: string;
     razorpay_order_id: string;
     razorpay_payment_id: string;
     razorpay_signature: string;
   };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  const fields = [body?.dbOrderId, body?.razorpay_order_id, body?.razorpay_payment_id, body?.razorpay_signature];
+  if (!fields.every((f) => typeof f === "string" && f.length > 0 && f.length <= 200)) {
+    return NextResponse.json({ error: "Invalid payment details" }, { status: 400 });
+  }
 
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keySecret) {

@@ -13,3 +13,6 @@ export const CONTACT_NAME = "Nighat Munawar";
 export function whatsappUrl(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
+
+// The live site. Used for canonical URLs, link previews and the sitemap.
+export const SITE_URL = "https://tulkul.in";

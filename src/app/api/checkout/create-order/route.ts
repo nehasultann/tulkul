@@ -30,23 +30,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    items: CartLine[];
-    shipping: ShippingDetails;
-  };
-
-  if (!body.items?.length) {
-    return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
+  // Validate everything from the client: shape, sizes and whole-number
+  // quantities. Malformed input gets a 400, never a crash.
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  const body = parseOrder(raw);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid order details" }, { status: 400 });
   }
 
   // Re-price every line server-side — never trust amounts from the client.
-  const lines = body.items.map((line) => {
-    const product = getProductBySlug(line.slug);
-    if (!product || line.qty < 1) {
-      throw new Error(`Invalid cart line: ${line.slug}`);
-    }
-    return { product, qty: line.qty };
-  });
+  const lines = body.items.map((line) => ({
+    product: getProductBySlug(line.slug)!,
+    qty: line.qty,
+  }));
 
   const amountInRupees = lines.reduce(
     (sum, { product, qty }) => sum + product.price * qty,
@@ -133,4 +134,41 @@ export async function POST(request: Request) {
     amount: amountInPaise,
     currency: "INR",
   });
+}
+
+const MAX_LINES = 30;
+const MAX_QTY = 50;
+const FIELD_LIMITS: Record<keyof ShippingDetails, number> = {
+  name: 100,
+  address: 300,
+  city: 80,
+  state: 80,
+  pincode: 6,
+};
+
+function parseOrder(raw: unknown): { items: CartLine[]; shipping: ShippingDetails } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { items, shipping } = raw as { items?: unknown; shipping?: unknown };
+
+  if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINES) return null;
+  const cleanItems: CartLine[] = [];
+  for (const line of items) {
+    const { slug, qty } = (line ?? {}) as { slug?: unknown; qty?: unknown };
+    if (typeof slug !== "string" || !getProductBySlug(slug)) return null;
+    if (typeof qty !== "number" || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return null;
+    cleanItems.push({ slug, qty });
+  }
+
+  if (!shipping || typeof shipping !== "object") return null;
+  const cleanShipping = {} as ShippingDetails;
+  for (const key of Object.keys(FIELD_LIMITS) as (keyof ShippingDetails)[]) {
+    const value = (shipping as Record<string, unknown>)[key];
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.length > FIELD_LIMITS[key]) return null;
+    cleanShipping[key] = trimmed;
+  }
+  if (!/^\d{6}$/.test(cleanShipping.pincode)) return null;
+
+  return { items: cleanItems, shipping: cleanShipping };
 }

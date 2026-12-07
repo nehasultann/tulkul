@@ -7,6 +7,7 @@ import { CartProvider } from "@/components/CartProvider";
 import CartToast from "@/components/CartToast";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import IconDefs from "@/components/icons/IconDefs";
+import { SITE_URL } from "@/lib/contact";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -21,12 +22,31 @@ const jost = Jost({
   weight: ["300", "400", "500", "600"],
 });
 
+const description =
+  "Tul Kul — the whole harvest, from one valley. Hand-picked almonds, walnuts, apricots, berries, saffron, honey, chillies and teas from the orchards of Kashmir.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Tul Kul — 100% Pure Kashmiri",
-  description:
-    "Tul Kul — the whole harvest, from one valley. Hand-picked almonds, walnuts, apricots, berries, saffron, honey, chillies and teas from the orchards of Kashmir.",
+  description,
   icons: {
     icon: "/images/logo-badge.png",
+  },
+  // Link previews when the site is shared on WhatsApp, Instagram, etc.
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Tul Kul",
+    title: "Tul Kul — 100% Pure Kashmiri",
+    description,
+    locale: "en_IN",
+    images: [{ url: "/images/real/pouches-valley.jpg", width: 1179, height: 841, alt: "Tul Kul pouches above a Kashmiri valley" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tul Kul — 100% Pure Kashmiri",
+    description,
+    images: ["/images/real/pouches-valley.jpg"],
   },
 };
 
