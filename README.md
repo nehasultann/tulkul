@@ -32,7 +32,6 @@ Tul Kul is a small Kashmiri house that packs the valley's harvest. Everything is
 
 - **Website:** [tulkul.in](https://tulkul.in)
 - **Instagram:** [@tulkul.in](https://instagram.com/tulkul.in)
-- **WhatsApp:** [+91 98713 76788](https://wa.me/919871376788)
 
 ## Built with
 
